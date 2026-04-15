@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Contact Messages{% endblock %}
+{% block page_title %}Contact Messages{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-envelope-fill me-2" style="color:#818cf8;"></i>Contact Inbox ({{ messages|length }})</span>
+  </div>
+  <div class="card-body p-0">
+    {% if messages %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for m in messages %}
+          <tr>
+            <td style="color:var(--text);font-weight:500;">{{ m.name }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;">{{ m.email }}</td>
+            <td style="color:var(--text);font-size:.85rem;">{{ m.subject }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;max-width:260px;">
+              <span title="{{ m.message }}">{{ m.message[:80] }}{% if m.message|length > 80 %}…{% endif %}</span>
+            </td>
+            <td style="color:var(--text-muted);font-size:.8rem;">{{ m.created_at[:10] }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="mailto:{{ m.email }}?subject=Re: {{ m.subject }}" class="btn btn-sm btn-outline-primary" title="Reply via email">
+                  <i class="bi bi-reply"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_contact', msg_id=m.id) }}"
+                  onsubmit="return confirm('Delete this message?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="padding:64px;text-align:center;color:var(--text-muted);">
+      <i class="bi bi-inbox" style="font-size:3rem;opacity:.3;display:block;margin-bottom:16px;"></i>
+      No contact messages yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

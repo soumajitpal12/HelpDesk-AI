@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+
+{% block public_content %}
+<!-- Hero -->
+<section class="public-section" style="padding:60px 0;background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(14,165,233,.06));border-bottom:1px solid var(--border);">
+  <div class="container text-center">
+    <span class="section-badge"><i class="bi bi-envelope me-1"></i> Contact Us</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--text);margin-bottom:16px;">
+      We're Here to Help
+    </h1>
+    <p style="color:var(--text-muted);font-size:1rem;max-width:500px;margin:0 auto;">
+      Can't find what you're looking for? Reach out to us directly and our support team will respond within 24 hours.
+    </p>
+  </div>
+</section>
+
+<section class="public-section" style="padding:60px 0;">
+  <div class="container">
+    <div class="row g-5">
+      <!-- Contact Form -->
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header">
+            <i class="bi bi-send-fill me-2" style="color:#818cf8;"></i>Send Us a Message
+          </div>
+          <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('main.contact') }}">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Your Name</label>
+                  <input type="text" name="name" class="form-control" placeholder="Full name" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Subject</label>
+                  <select name="subject" class="form-select" required>
+                    <option value="" disabled selected>Select a topic...</option>
+                    <option>General Inquiry</option>
+                    <option>Technical Support</option>
+                    <option>Registration Help</option>
+                    <option>Feedback / Suggestion</option>
+                    <option>Bug Report</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Message</label>
+                  <textarea name="message" class="form-control" rows="6" placeholder="Describe your query in detail..." required></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-send me-2"></i>Send Message
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-lg-5">
+        <h5 style="color:var(--text);font-weight:700;margin-bottom:20px;">Department Contacts</h5>
+        <div class="d-flex flex-column gap-3 mb-4">
+          {% for dept in departments %}
+          {% set icon_map = {'Technical':'bi-cpu','Hostel':'bi-house','Academic':'bi-book','Library':'bi-journals','Transport':'bi-bus-front','General':'bi-headset'} %}
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="d-flex align-items-start gap-3">
+                <div style="width:38px;height:38px;border-radius:10px;background:rgba(79,70,229,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <i class="bi {{ icon_map.get(dept.category,'bi-gear') }}" style="color:#818cf8;"></i>
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:.9rem;color:var(--text);">{{ dept.name }}</div>
+                  {% if dept.email %}
+                  <div style="color:var(--text-muted);font-size:.8rem;"><i class="bi bi-envelope me-1"></i>{{ dept.email }}</div>
+                  {% endif %}
+                  {% if dept.phone %}
+                  <div style="color:var(--text-muted);font-size:.8rem;"><i class="bi bi-telephone me-1"></i>{{ dept.phone }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- General Info -->
+        <div class="card">
+          <div class="card-body p-4">
+            <h6 style="color:var(--text);font-weight:700;margin-bottom:16px;"><i class="bi bi-geo-alt-fill me-2" style="color:#818cf8;"></i>Main Office</h6>
+            <div style="color:var(--text-muted);font-size:.88rem;display:flex;flex-direction:column;gap:10px;">
+              <div><i class="bi bi-building me-2" style="color:#818cf8;"></i>123 College Road, Tech City — 560001</div>
+              <div><i class="bi bi-clock me-2" style="color:#818cf8;"></i>Mon – Sat: 9:00 AM – 5:00 PM</div>
+              <div><i class="bi bi-envelope me-2" style="color:#818cf8;"></i>support@college.edu</div>
+              <div><i class="bi bi-telephone me-2" style="color:#818cf8;"></i>+91-9876543210</div>
+            </div>
+            <div style="margin-top:16px;padding:12px;background:rgba(79,70,229,.1);border-radius:10px;border:1px solid rgba(79,70,229,.2);">
+              <div style="font-size:.82rem;color:#818cf8;font-weight:600;margin-bottom:4px;"><i class="bi bi-info-circle me-1"></i>For Faster Support</div>
+              <div style="font-size:.8rem;color:var(--text-muted);">Log in and submit a ticket — AI-assisted routing gets you to the right team in seconds.</div>
+              <a href="{{ url_for('auth.login') }}" style="font-size:.8rem;color:#818cf8;text-decoration:none;font-weight:600;">Open a Ticket →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="public-section" style="padding:60px 0;border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge">FAQ</span>
+      <h2 style="font-size:1.9rem;font-weight:700;color:var(--text);">Frequently Asked Questions</h2>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="accordion" id="faqAccordion" style="display:flex;flex-direction:column;gap:10px;">
+          {% for q, a in [
+            ('How do I register as a student?','Visit the Register page and enter your college-issued Student ID. Your ID must be pre-registered in the system by the admin. Once verified, set your email and password to get started.'),
+            ('I forgot my password. What should I do?','Contact your department or the admin to have your password reset. Admin can reset staff passwords directly from the Staff Management panel.'),
+            ('Can I track my ticket status?','Yes! After logging in, visit your Dashboard to see all your tickets and their current status in real time.'),
+            ('How long does it take to resolve a ticket?','Most tickets are resolved within 24–48 hours. High priority issues are escalated automatically and handled first.'),
+            ('What if my ticket is assigned to the wrong department?','An admin can reassign your ticket to the correct department and staff member at any time. You can also mention this in a ticket comment.'),
+            ('Is my personal information secure?','Absolutely. We use encrypted sessions and secure password hashing. Your personal data is only visible to authorized staff and admin.')
+          ] %}
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);">
+            <button class="btn w-100 text-start d-flex justify-content-between align-items-center p-4"
+              style="color:var(--text);font-weight:600;background:none;border:none;"
+              data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+              {{ q }}
+              <i class="bi bi-chevron-down" style="flex-shrink:0;color:var(--text-muted);"></i>
+            </button>
+            <div id="faq{{ loop.index }}" class="collapse" data-bs-parent="#faqAccordion">
+              <div style="padding:0 24px 20px;color:var(--text-muted);font-size:.9rem;line-height:1.7;">{{ a }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

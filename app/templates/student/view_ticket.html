@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}Ticket Detail{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Ticket -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ticket-number" style="color:#818cf8;">{{ ticket.ticket_number }}</span>
+          <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+          <span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span>
+        </div>
+        <span style="font-size:.78rem;color:var(--text-muted);">{{ ticket.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+      </div>
+      <div class="card-body p-4">
+        <h5 style="color:var(--text);font-weight:700;margin-bottom:16px;">{{ ticket.title }}</h5>
+        <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:16px;color:var(--text-muted);font-size:.92rem;line-height:1.7;white-space:pre-wrap;">{{ ticket.description }}</div>
+        {% if ticket.ai_suggestion %}
+        <div class="ai-panel mt-3">
+          <div class="ai-label"><i class="bi bi-stars"></i> AI Suggestion at Submission</div>
+          <div style="color:var(--text);font-size:.9rem;line-height:1.6;">{{ ticket.ai_suggestion }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-chat-dots me-2" style="color:#818cf8;"></i>Conversation</div>
+      <div class="card-body p-4">
+        {% if comments %}
+          {% for c in comments %}
+          <div class="comment-item">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,{% if c.author_role=='student' %}#059669,#10b981{% else %}#4f46e5,#818cf8{% endif %});display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;">
+                  {{ c.author_name[0]|upper }}
+                </div>
+                <span style="font-weight:600;font-size:.88rem;color:var(--text);">{{ c.author_name }}</span>
+                <span class="ticket-badge" style="font-size:.6rem;background:rgba(100,116,139,.1);color:#94a3b8;">{{ c.author_role }}</span>
+              </div>
+              <span style="font-size:.76rem;color:var(--text-muted);">{{ c.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+            </div>
+            <div style="color:var(--text);font-size:.9rem;line-height:1.6;">{{ c.content }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;color:var(--text-muted);padding:20px;">No messages yet. Start the conversation below.</div>
+        {% endif %}
+
+        {% if ticket.status not in ['Resolved','Closed'] %}
+        <form method="POST" action="{{ url_for('student.add_comment', ticket_id=ticket.id) }}" class="mt-3">
+          <textarea name="content" class="form-control mb-2" rows="3" placeholder="Add a reply or provide more details…"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-send me-1"></i>Send Reply
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Rating (only for resolved, not yet rated) -->
+    {% if ticket.status in ['Resolved','Closed'] and not ticket.rating %}
+    <div class="card" style="border-color:rgba(16,185,129,.3);">
+      <div class="card-header" style="color:#34d399;"><i class="bi bi-star-fill me-2"></i>Rate Your Support Experience</div>
+      <div class="card-body p-4">
+        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:16px;">How satisfied are you with the resolution of this ticket?</p>
+        <form method="POST" action="{{ url_for('student.rate_ticket', ticket_id=ticket.id) }}">
+          <div class="mb-3">
+            <div class="star-rating" id="starRating">
+              {% for i in [1,2,3,4,5] %}
+              <span class="star" data-value="{{ i }}" onclick="selectRating({{ i }})">&#9733;</span>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="ratingInput" required>
+          </div>
+          <div class="mb-3">
+            <textarea name="rating_comment" class="form-control" rows="2" placeholder="Optional: leave a comment about your experience…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm">
+            <i class="bi bi-check-lg me-1"></i>Submit Rating
+          </button>
+        </form>
+      </div>
+    </div>
+    {% elif ticket.rating %}
+    <div class="card" style="border-color:rgba(245,158,11,.3);">
+      <div class="card-body p-4 text-center">
+        <div style="color:#fbbf24;font-size:1.8rem;margin-bottom:8px;">
+          {% for i in range(ticket.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+          {% for i in range(5-ticket.rating) %}<i class="bi bi-star" style="color:#334155;"></i>{% endfor %}
+        </div>
+        <div style="color:var(--text-muted);font-size:.88rem;">You rated this ticket {{ ticket.rating }}/5</div>
+        {% if ticket.rating_comment %}<div style="color:var(--text-muted);font-size:.82rem;margin-top:6px;">"{{ ticket.rating_comment }}"</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle me-2" style="color:#818cf8;"></i>Ticket Info</div>
+      <div class="card-body p-4">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Department</div>
+            <div style="color:var(--text);font-weight:500;">{{ ticket.dept_name }}</div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Assigned To</div>
+            <div style="color:var(--text);">{{ ticket.assignee_name }}</div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Category</div>
+            <div style="color:var(--text);">{{ ticket.category }}</div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Priority</div>
+            <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Status</div>
+            <span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Submitted</div>
+            <div style="color:var(--text-muted);font-size:.85rem;">{{ ticket.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% if ticket.resolved_at %}
+          <div>
+            <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Resolved</div>
+            <div style="color:#34d399;font-size:.85rem;">{{ ticket.resolved_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectRating(val) {
+  document.getElementById('ratingInput').value = val;
+  document.querySelectorAll('.star-rating .star').forEach((s, i) => {
+    s.classList.toggle('filled', i < val);
+  });
+}
+</script>
+{% endblock %}

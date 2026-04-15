@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}New Ticket{% endblock %}
+{% block page_title %}Submit New Ticket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <i class="bi bi-plus-circle-fill me-2" style="color:#818cf8;"></i>New Support Ticket
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('student.new_ticket') }}" id="ticketForm">
+          <input type="hidden" name="ai_suggestion" id="aiSuggestionField">
+
+          <div class="mb-4">
+            <label class="form-label">Title <span style="color:#ef4444;">*</span></label>
+            <input type="text" name="title" id="titleInput" class="form-control"
+              placeholder="Brief summary of your issue" required maxlength="200">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Description <span style="color:#ef4444;">*</span></label>
+            <textarea name="description" id="descInput" class="form-control" rows="6"
+              placeholder="Describe your issue in detail — the more context you provide, the faster we can help."
+              required></textarea>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Category / Department</label>
+              <select name="category" class="form-select" id="categorySelect">
+                {% for dept in departments %}
+                <option value="{{ dept.category }}">{{ dept.name }} ({{ dept.category }})</option>
+                {% endfor %}
+              </select>
+              <div style="font-size:.76rem;color:#64748b;margin-top:4px;">
+                <i class="bi bi-info-circle me-1"></i>Auto-routes to the matching department team.
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-select">
+                <option value="Low">Low — Not urgent</option>
+                <option value="Normal" selected>Normal — Standard</option>
+                <option value="High">High — Urgent issue</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- AI Analysis Panel -->
+          <div class="ai-panel mb-4" id="aiPanel" style="display:none;">
+            <div class="ai-label"><i class="bi bi-stars"></i> AI Analysis</div>
+            <div id="aiContent" style="color:var(--text);font-size:.9rem;line-height:1.6;"></div>
+          </div>
+
+          <div class="d-flex gap-3">
+            <button type="button" class="btn btn-outline-primary" id="analyzeBtn" onclick="analyzeTicket()">
+              <i class="bi bi-stars me-1"></i>Analyze with AI
+            </button>
+            <button type="submit" class="btn btn-primary flex-fill">
+              <i class="bi bi-send me-1"></i>Submit Ticket
+            </button>
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="card">
+      <div class="card-body p-4">
+        <h6 style="color:var(--text);font-weight:700;margin-bottom:12px;"><i class="bi bi-lightbulb-fill me-2" style="color:#f59e0b;"></i>Tips for Faster Resolution</h6>
+        <ul style="color:var(--text-muted);font-size:.87rem;padding-left:20px;margin:0;display:flex;flex-direction:column;gap:6px;">
+          <li>Be specific — include error messages, dates, or room/seat numbers where applicable.</li>
+          <li>Select the correct category so your ticket reaches the right team instantly.</li>
+          <li>Use <strong style="color:#818cf8;">AI Analyze</strong> to get an instant suggestion before submitting.</li>
+          <li>Mark as <strong style="color:#f87171;">High</strong> priority only for genuinely urgent issues.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function analyzeTicket() {
+  const title = document.getElementById('titleInput').value.trim();
+  const desc = document.getElementById('descInput').value.trim();
+  if (!title || !desc) {
+    alert('Please fill in the title and description first.');
+    return;
+  }
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Analyzing…';
+  try {
+    const res = await fetch('/ai/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description: desc })
+    });
+    const data = await res.json();
+    document.getElementById('aiContent').textContent = data.suggestion || 'No suggestion available.';
+    document.getElementById('aiSuggestionField').value = data.suggestion || '';
+    document.getElementById('aiPanel').style.display = 'block';
+  } catch(e) {
+    alert('AI analysis failed. You can still submit the ticket.');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-stars me-1"></i>Analyze with AI';
+}
+</script>
+{% endblock %}

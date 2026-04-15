@@ -1,0 +1,10 @@
+# Core - these are the only required packages
+# Flask 3.x ships with Werkzeug, Jinja2, Click, itsdangerous
+flask>=2.3.0
+werkzeug>=2.3.0
+requests>=2.28.0
+
+# Optional (for future enhancements)
+# flask-sqlalchemy>=3.0.0  # can replace sqlite3 approach
+# flask-login>=0.6.0
+# python-dotenv>=1.0.0

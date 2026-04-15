@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+
+{% block public_content %}
+<!-- Hero -->
+<section class="public-section" style="background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(14,165,233,.06));border-bottom:1px solid var(--border);">
+  <div class="container text-center">
+    <span class="section-badge"><i class="bi bi-info-circle me-1"></i> About Us</span>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:var(--text);margin-bottom:20px;">
+      Empowering Students with<br>
+      <span style="background:linear-gradient(135deg,#818cf8,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Smart Support</span>
+    </h1>
+    <p style="color:var(--text-muted);font-size:1.1rem;max-width:600px;margin:0 auto;">
+      HelpDesk AI is our institution's official student support platform, combining the power of artificial intelligence with a dedicated human support team to resolve your queries faster than ever.
+    </p>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="public-section" style="padding:60px 0;">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card blue">
+          <div class="stat-value" style="background:linear-gradient(135deg,#818cf8,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ stats.total_tickets }}</div>
+          <div class="stat-label mt-1">Tickets Handled</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card green">
+          <div class="stat-value" style="color:#34d399;">{{ stats.resolved }}</div>
+          <div class="stat-label mt-1">Issues Resolved</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card cyan">
+          <div class="stat-value" style="color:#38bdf8;">{{ stats.students }}</div>
+          <div class="stat-label mt-1">Registered Students</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card yellow">
+          <div class="stat-value" style="color:#fbbf24;">{{ stats.departments }}</div>
+          <div class="stat-label mt-1">Support Departments</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mission -->
+<section class="public-section" style="padding:60px 0;border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-md-6">
+        <span class="section-badge">Our Mission</span>
+        <h2 style="font-size:2rem;font-weight:700;color:var(--text);margin-bottom:20px;">Resolving Issues,<br>Building Trust</h2>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:16px;">
+          Our mission is to provide every student with a seamless, transparent, and timely support experience. We believe that when students spend less time chasing solutions and more time on academics, everyone wins.
+        </p>
+        <p style="color:var(--text-muted);line-height:1.8;">
+          With AI-assisted triage, automatic department routing, and real-time ticket tracking, HelpDesk AI eliminates the frustration of traditional support workflows.
+        </p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary mt-3">
+          <i class="bi bi-person-plus me-2"></i>Register as Student
+        </a>
+      </div>
+      <div class="col-md-6">
+        <div class="row g-3">
+          {% set features = [
+            ('bi-lightning-fill', 'cyan', 'Fast Resolution', 'AI-powered triage ensures your ticket reaches the right team instantly.'),
+            ('bi-shield-check-fill', 'green', 'Secure & Private', 'Your data is protected with encrypted sessions and secure storage.'),
+            ('bi-bar-chart-fill', 'yellow', 'Real-Time Tracking', 'Track your ticket status live — no more emailing to check updates.'),
+            ('bi-people-fill', 'blue', 'Dedicated Teams', 'Specialized staff for Technical, Academic, Hostel, and more.')
+          ] %}
+          {% for icon, color, title, desc in features %}
+          <div class="col-6">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:rgba({% if color=='cyan' %}14,165,233{% elif color=='green' %}16,185,129{% elif color=='yellow' %}245,158,11{% else %}79,70,229{% endif %},.15);">
+                <i class="bi {{ icon }}" style="color:{% if color=='cyan' %}#38bdf8{% elif color=='green' %}#34d399{% elif color=='yellow' %}#fbbf24{% else %}#818cf8{% endif %};"></i>
+              </div>
+              <h6 style="color:var(--text);font-weight:600;margin-bottom:8px;">{{ title }}</h6>
+              <p style="color:var(--text-muted);font-size:.84rem;margin:0;">{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Departments -->
+<section class="public-section" style="padding:60px 0;border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge">Our Teams</span>
+      <h2 style="font-size:1.9rem;font-weight:700;color:var(--text);">Support Departments</h2>
+      <p style="color:var(--text-muted);">Each department is staffed with dedicated professionals trained for their domain.</p>
+    </div>
+    <div class="row g-4">
+      {% for dept in departments %}
+      {% set icon_map = {'Technical':'bi-cpu-fill','Hostel':'bi-house-fill','Academic':'bi-book-fill','Library':'bi-journals','Transport':'bi-bus-front-fill','General':'bi-headset'} %}
+      {% set color_map = {'Technical':'#818cf8','Hostel':'#34d399','Academic':'#fbbf24','Library':'#38bdf8','Transport':'#fb923c','General':'#a78bfa'} %}
+      <div class="col-md-4 col-sm-6">
+        <div class="feature-card" style="text-align:left;">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(79,70,229,.15);display:flex;align-items:center;justify-content:center;">
+              <i class="bi {{ icon_map.get(dept.category,'bi-gear-fill') }}" style="font-size:1.2rem;color:{{ color_map.get(dept.category,'#818cf8') }};"></i>
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text);">{{ dept.name }}</div>
+              <span class="ticket-badge" style="background:rgba(79,70,229,.1);color:#818cf8;font-size:.6rem;">{{ dept.category }}</span>
+            </div>
+          </div>
+          <p style="color:var(--text-muted);font-size:.84rem;margin-bottom:12px;">{{ dept.description or 'Handles all ' + dept.category + '-related support requests.' }}</p>
+          {% if dept.email %}
+          <div style="color:var(--text-muted);font-size:.8rem;"><i class="bi bi-envelope me-1"></i>{{ dept.email }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="public-section" style="padding:60px 0;border-top:1px solid var(--border);background:linear-gradient(135deg,rgba(79,70,229,.04),rgba(14,165,233,.03));">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge">How It Works</span>
+      <h2 style="font-size:1.9rem;font-weight:700;color:var(--text);">3 Simple Steps</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for num, icon, title, desc in [
+        ('1','bi-person-plus-fill','Register','Create your account using your college Student ID. One-time setup, instant access.'),
+        ('2','bi-ticket-fill','Submit a Ticket','Describe your issue. Our AI analyzes and routes it to the right department automatically.'),
+        ('3','bi-check-circle-fill','Get Resolved','Track live updates, chat with support staff, and rate your experience after resolution.')
+      ] %}
+      <div class="col-md-4">
+        <div style="text-align:center;padding:32px 24px;">
+          <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#fff;margin:0 auto 20px;">
+            {{ num }}
+          </div>
+          <h5 style="color:var(--text);font-weight:700;margin-bottom:10px;">{{ title }}</h5>
+          <p style="color:var(--text-muted);font-size:.9rem;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-arrow-right-circle me-2"></i>Get Started Now
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

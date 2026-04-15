@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Staff Management{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Add Staff -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-person-plus-fill me-2" style="color:#818cf8;"></i>Add New Staff Member
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin.add_staff') }}">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Staff member's full name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="staff@college.edu" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Department <span style="color:#ef4444;font-size:.75rem;">*required</span></label>
+            <select name="department_id" class="form-select" required>
+              <option value="" disabled selected>Select department...</option>
+              {% for dept in departments %}
+              <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.category }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Employee ID <span style="color:#64748b;font-size:.78rem;">(optional — auto-generated)</span></label>
+            <input type="text" name="employee_id" class="form-control" placeholder="e.g. EMP007"
+              style="font-family:'JetBrains Mono',monospace;">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div style="position:relative;">
+              <input type="password" name="password" id="addPasswordInput" class="form-control"
+                placeholder="Set login password" required minlength="6">
+              <button type="button" onclick="togglePwd('addPasswordInput',this)"
+                style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div style="font-size:.74rem;color:#64748b;margin-top:4px;">Minimum 6 characters</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-lg me-1"></i> Add Staff Member
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Table -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people-fill me-2" style="color:#818cf8;"></i>All Staff Members ({{ staff_list|length }})</span>
+      </div>
+      <div class="card-body p-0">
+        {% if staff_list %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Employee ID</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in staff_list %}
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0;">
+                      {{ s.name[0]|upper }}
+                    </div>
+                    <div>
+                      <div style="font-weight:500;color:var(--text);">{{ s.name }}</div>
+                      <div style="font-size:.75rem;color:var(--text-muted);">{{ s.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span style="color:var(--text);font-size:.85rem;">{{ s.dept_name or '—' }}</span>
+                  {% if s.dept_category %}
+                  <div>
+                    <span class="ticket-badge" style="font-size:.6rem;
+                      {% if s.dept_category=='Technical' %}background:rgba(79,70,229,.15);color:#818cf8;
+                      {% elif s.dept_category=='Hostel' %}background:rgba(16,185,129,.15);color:#34d399;
+                      {% elif s.dept_category=='Academic' %}background:rgba(245,158,11,.15);color:#fbbf24;
+                      {% else %}background:rgba(100,116,139,.15);color:#94a3b8;{% endif %}">
+                      {{ s.dept_category }}
+                    </span>
+                  </div>
+                  {% endif %}
+                </td>
+                <td><span class="ticket-number" style="color:#94a3b8;">{{ s.employee_id or '—' }}</span></td>
+                <td>
+                  <span class="ticket-badge {% if s.is_active %}status-Resolved{% else %}status-Closed{% endif %}">
+                    {{ 'Active' if s.is_active else 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex gap-1 flex-wrap">
+                    <!-- Assign Department (FIXED) -->
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                      data-bs-target="#assignDeptModal{{ s.user_id }}" title="Change Department">
+                      <i class="bi bi-building"></i>
+                    </button>
+                    <!-- Reset Password -->
+                    <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal"
+                      data-bs-target="#resetPwdModal{{ s.user_id }}" title="Reset Password">
+                      <i class="bi bi-key"></i>
+                    </button>
+                    <!-- Toggle Active -->
+                    <form method="POST" action="{{ url_for('admin.toggle_staff', user_id=s.user_id) }}" style="display:inline;">
+                      <button type="submit" class="btn btn-sm {% if s.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                        title="{{ 'Deactivate' if s.is_active else 'Activate' }}">
+                        <i class="bi bi-{% if s.is_active %}pause{% else %}play{% endif %}"></i>
+                      </button>
+                    </form>
+                    <!-- Delete -->
+                    <form method="POST" action="{{ url_for('admin.delete_staff', user_id=s.user_id) }}" style="display:inline;"
+                      onsubmit="return confirm('Delete {{ s.name }}? This cannot be undone.')">
+                      <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Assign Department Modal -->
+              <div class="modal fade" id="assignDeptModal{{ s.user_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title"><i class="bi bi-building me-2" style="color:#818cf8;"></i>Assign Department — {{ s.name }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.assign_department') }}">
+                      <div class="modal-body">
+                        <input type="hidden" name="user_id" value="{{ s.user_id }}">
+                        <label class="form-label">Select New Department</label>
+                        <select name="department_id" class="form-select" required>
+                          <option value="" disabled {% if not s.department_id %}selected{% endif %}>Choose department...</option>
+                          {% for dept in departments %}
+                          <option value="{{ dept.id }}" {% if dept.id == s.department_id %}selected{% endif %}>
+                            {{ dept.name }} ({{ dept.category }})
+                          </option>
+                          {% endfor %}
+                        </select>
+                        <div style="margin-top:10px;font-size:.82rem;color:var(--text-muted);">
+                          Current: <strong style="color:var(--text);">{{ s.dept_name or 'Not assigned' }}</strong>
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Department</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reset Password Modal -->
+              <div class="modal fade" id="resetPwdModal{{ s.user_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title"><i class="bi bi-key me-2" style="color:#818cf8;"></i>Reset Password — {{ s.name }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.reset_staff_password') }}">
+                      <div class="modal-body">
+                        <input type="hidden" name="user_id" value="{{ s.user_id }}">
+                        <div class="mb-3">
+                          <label class="form-label">New Password</label>
+                          <input type="password" name="new_password" class="form-control" required minlength="6">
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label">Confirm Password</label>
+                          <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Reset Password</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div style="padding:48px;text-align:center;color:var(--text-muted);">
+          <i class="bi bi-people" style="font-size:2.5rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+          No staff members yet. Add one using the form.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  const showing = inp.type === 'text';
+  inp.type = showing ? 'password' : 'text';
+  btn.innerHTML = showing ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}
+</script>
+{% endblock %}

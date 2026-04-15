@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}Ticket Detail{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin.tickets') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Tickets
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Main Ticket Info -->
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+          <span class="ticket-number" style="color:#818cf8;font-size:.95rem;">{{ ticket.ticket_number }}</span>
+          <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+          <span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span>
+        </div>
+        <span style="font-size:.78rem;color:var(--text-muted);">{{ ticket.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+      </div>
+      <div class="card-body p-4">
+        <h5 style="color:var(--text);font-weight:700;margin-bottom:16px;">{{ ticket.title }}</h5>
+        <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:10px;padding:16px;color:var(--text-muted);font-size:.92rem;line-height:1.7;white-space:pre-wrap;">{{ ticket.description }}</div>
+
+        {% if ticket.ai_suggestion %}
+        <div class="ai-panel mt-3">
+          <div class="ai-label"><i class="bi bi-stars"></i> AI Suggestion</div>
+          <div style="color:var(--text);font-size:.9rem;line-height:1.6;">{{ ticket.ai_suggestion }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-chat-dots me-2" style="color:#818cf8;"></i>Comments & Notes</div>
+      <div class="card-body p-4">
+        {% if comments %}
+        {% for c in comments %}
+        <div class="comment-item {% if c.is_internal %}internal{% endif %}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,{% if c.author_role=='admin' %}#7c3aed,#4f46e5{% elif c.author_role=='staff' %}#0ea5e9,#0284c7{% else %}#059669,#10b981{% endif %});display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;">
+                {{ c.author_name[0]|upper }}
+              </div>
+              <span style="font-weight:600;font-size:.88rem;color:var(--text);">{{ c.author_name }}</span>
+              <span class="ticket-badge" style="font-size:.6rem;background:rgba(100,116,139,.1);color:#94a3b8;">{{ c.author_role }}</span>
+              {% if c.is_internal %}<span class="ticket-badge" style="font-size:.6rem;background:rgba(245,158,11,.15);color:#fbbf24;">Internal</span>{% endif %}
+            </div>
+            <span style="font-size:.76rem;color:var(--text-muted);">{{ c.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+          </div>
+          <div style="color:var(--text);font-size:.9rem;line-height:1.6;">{{ c.content }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="text-align:center;color:var(--text-muted);padding:24px;">No comments yet.</div>
+        {% endif %}
+
+        <!-- Add Admin Comment -->
+        <form method="POST" action="{{ url_for('admin.add_comment', ticket_id=ticket.id) }}" class="mt-3">
+          <label class="form-label">Add Comment</label>
+          <textarea name="content" class="form-control mb-2" rows="3" placeholder="Write a comment..."></textarea>
+          <div class="d-flex align-items-center justify-content-between">
+            <label style="color:var(--text-muted);font-size:.85rem;cursor:pointer;">
+              <input type="checkbox" name="internal" style="margin-right:6px;">
+              Internal note (hidden from student)
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="bi bi-send me-1"></i>Post Comment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: Assignment & Info -->
+  <div class="col-lg-4">
+    <!-- Ticket Info -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-info-circle me-2" style="color:#818cf8;"></i>Ticket Info</div>
+      <div class="card-body p-4">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Student</div>
+            <div style="color:var(--text);font-weight:500;">{{ ticket.student_name }}</div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Category</div>
+            <div style="color:var(--text);">{{ ticket.category }}</div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Department</div>
+            <div style="color:var(--text);">{{ ticket.dept_name or 'Unassigned' }}</div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Assigned To</div>
+            <div style="color:var(--text);">{{ ticket.assignee_name or 'Unassigned' }}</div>
+          </div>
+          {% if ticket.resolved_at %}
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Resolved At</div>
+            <div style="color:#34d399;">{{ ticket.resolved_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </div>
+          {% endif %}
+          {% if ticket.rating %}
+          <div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Student Rating</div>
+            <div style="color:#fbbf24;">
+              {% for i in range(ticket.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+              {% for i in range(5 - ticket.rating) %}<i class="bi bi-star" style="color:#334155;"></i>{% endfor %}
+              <span style="color:var(--text-muted);font-size:.8rem;"> ({{ ticket.rating }}/5)</span>
+            </div>
+            {% if ticket.rating_comment %}
+            <div style="color:var(--text-muted);font-size:.82rem;margin-top:4px;">"{{ ticket.rating_comment }}"</div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Assignment (FIXED) -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-person-check-fill me-2" style="color:#818cf8;"></i>Assign Ticket</div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin.assign_ticket', ticket_id=ticket.id) }}">
+          <div class="mb-3">
+            <label class="form-label">Department</label>
+            <select name="department_id" class="form-select" id="deptSelect" onchange="filterStaff(this.value)">
+              <option value="">— Keep current —</option>
+              {% for dept in departments %}
+              <option value="{{ dept.id }}" {% if dept.id == ticket.department_id %}selected{% endif %}>{{ dept.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assign to Staff</label>
+            <select name="staff_id" class="form-select" id="staffSelect">
+              <option value="">— Keep current —</option>
+              {% for s in all_staff %}
+              <option value="{{ s.staff_id }}"
+                data-dept="{{ s.dept_name }}"
+                {% if s.staff_id == ticket.assigned_to_id %}selected{% endif %}>
+                {{ s.name }} — {{ s.dept_name or 'No Dept' }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-lg me-1"></i>Update Assignment
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter staff dropdown by selected department
+function filterStaff(deptId) {
+  const staffSelect = document.getElementById('staffSelect');
+  const opts = staffSelect.querySelectorAll('option');
+  // Get selected dept name
+  const deptSelect = document.getElementById('deptSelect');
+  const deptName = deptSelect.options[deptSelect.selectedIndex]?.text || '';
+  opts.forEach(opt => {
+    if (!opt.value) return; // keep "Keep current"
+    const optDept = opt.getAttribute('data-dept') || '';
+    opt.hidden = deptId && !optDept.includes(deptName.split(' ')[0]);
+  });
+}
+</script>
+{% endblock %}

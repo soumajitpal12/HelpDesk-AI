@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block page_title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card blue"><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Assigned</div><i class="bi bi-ticket-fill stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card cyan"><div class="stat-value">{{ stats.open }}</div><div class="stat-label">Open</div><i class="bi bi-circle stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card yellow"><div class="stat-value">{{ stats.in_progress }}</div><div class="stat-label">In Progress</div><i class="bi bi-arrow-repeat stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card green"><div class="stat-value">{{ stats.resolved }}</div><div class="stat-label">Resolved</div><i class="bi bi-check-circle stat-icon"></i></div></div>
+</div>
+
+{% if staff %}
+<div style="padding:10px 16px;background:rgba(79,70,229,.08);border:1px solid rgba(79,70,229,.2);border-radius:10px;margin-bottom:20px;font-size:.88rem;color:#818cf8;">
+  <i class="bi bi-building me-2"></i>Department: <strong>{{ staff.dept_name or 'Not assigned' }}</strong>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- My Tickets -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-ticket-fill me-2" style="color:#818cf8;"></i>My Assigned Tickets</div>
+      <div class="card-body p-0">
+        {% if tickets %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr><th>Ticket #</th><th>Title</th><th>Student</th><th>Priority</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for t in tickets %}
+              <tr>
+                <td><span class="ticket-number" style="color:#818cf8;">{{ t.ticket_number }}</span></td>
+                <td style="color:var(--text);font-weight:500;">{{ t.title[:35] }}{% if t.title|length > 35 %}…{% endif %}</td>
+                <td style="color:var(--text-muted);font-size:.85rem;">{{ t.student_name }}</td>
+                <td><span class="ticket-badge priority-{{ t.priority }}">{{ t.priority }}</span></td>
+                <td><span class="ticket-badge status-{{ t.status|replace(' ','-') }}">{{ t.status }}</span></td>
+                <td><a href="{{ url_for('staff.view_ticket', ticket_id=t.id) }}" class="btn btn-outline-primary btn-sm">Open</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div style="padding:48px;text-align:center;color:var(--text-muted);">
+          <i class="bi bi-inbox" style="font-size:2.5rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+          No tickets assigned to you yet.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Unassigned Pool -->
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-inbox-fill" style="color:#f59e0b;"></i>
+        Department Pool
+        {% if unassigned %}
+        <span class="ticket-badge priority-High ms-auto" style="font-size:.6rem;">{{ unassigned|length }} new</span>
+        {% endif %}
+      </div>
+      <div class="card-body p-3">
+        {% if unassigned %}
+        <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:12px;">Unassigned tickets in your department — claim one to handle it.</p>
+        {% for t in unassigned %}
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;">
+          <div style="font-weight:600;font-size:.88rem;color:var(--text);margin-bottom:4px;">{{ t.title[:40] }}{% if t.title|length>40 %}…{% endif %}</div>
+          <div style="color:var(--text-muted);font-size:.78rem;margin-bottom:8px;">{{ t.student_name }} · {{ t.created_at[:10] }}</div>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="ticket-badge priority-{{ t.priority }}" style="font-size:.6rem;">{{ t.priority }}</span>
+            <form method="POST" action="{{ url_for('staff.claim_ticket', ticket_id=t.id) }}" style="margin-left:auto;">
+              <button type="submit" class="btn btn-sm btn-outline-primary">Claim</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="text-align:center;color:var(--text-muted);padding:24px;font-size:.88rem;">
+          <i class="bi bi-check-circle" style="font-size:1.5rem;color:#34d399;display:block;margin-bottom:8px;"></i>
+          No unassigned tickets in your department.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
